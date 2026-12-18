@@ -74,7 +74,7 @@ impl FeatureProvider for TrackingProvider {
 #[tokio::main]
 async fn main() {
     let mut api = OpenFeature::singleton_mut().await;
-    api.set_provider(TrackingProvider::new()).await;
+    api.set_provider(TrackingProvider::new()).await.ok();
     drop(api);
 
     let client = OpenFeature::singleton().await.create_client();

@@ -42,6 +42,15 @@ pub enum EvaluationErrorCode {
     /// The evaluation context does not meet provider requirements.
     InvalidContext,
 
+    /// The provider has entered an irrecoverable error state.
+    ///
+    /// This is an initialization/event-time severity signal: carried on a `PROVIDER_ERROR`
+    /// event (or returned from `initialize`) it escalates the provider's status from
+    /// [`crate::provider::ProviderStatus::Error`] to
+    /// [`crate::provider::ProviderStatus::Fatal`]. It is **not** a flag-resolution outcome and
+    /// should not be returned from a provider's `resolve_*` methods.
+    ProviderFatal,
+
     /// The error was for a reason not enumerated above.
     ///
     /// The code renders as `GENERAL`, like the other codes, whatever the payload. Put the
@@ -59,6 +68,7 @@ impl Display for EvaluationErrorCode {
             Self::TypeMismatch => "TYPE_MISMATCH",
             Self::TargetingKeyMissing => "TARGETING_KEY_MISSING",
             Self::InvalidContext => "INVALID_CONTEXT",
+            Self::ProviderFatal => "PROVIDER_FATAL",
             Self::General(_) => "GENERAL",
         };
         write!(f, "{code}")
@@ -83,6 +93,7 @@ mod tests {
                 "TARGETING_KEY_MISSING",
             ),
             (EvaluationErrorCode::InvalidContext, "INVALID_CONTEXT"),
+            (EvaluationErrorCode::ProviderFatal, "PROVIDER_FATAL"),
             (
                 EvaluationErrorCode::General("connection reset".to_string()),
                 "GENERAL",
